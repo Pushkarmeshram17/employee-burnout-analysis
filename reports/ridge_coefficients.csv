@@ -1,0 +1,7 @@
+Feature,Coefficient,Feature Label
+num__Mental Fatigue Score,0.13986417131647536,Mental Fatigue Score (std)
+num__Resource Allocation,0.05686602430395277,Resource Allocation (std)
+cat__WFH Setup Available_Yes,-0.013164812594563688,WFH Setup: Yes
+cat__Gender_Male,0.005704096372996046,Gender: Male
+num__Designation,-0.0045193111979820325,Designation (std)
+cat__Company Type_Service,0.0008203410576718786,Company Type: Service

@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Employee Burnout Analysis and Prediction</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+@page { size: 1280px 720px; margin: 0; }
+html, body {
+  width: 1280px;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  background: #DCE5E9;
+  color: #1A2B34;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.slide {
+  width: 1280px;
+  height: 720px;
+  background: #F6F9FA;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+  display: flex;
+  flex-direction: column;
+}
+.slide:last-child { page-break-after: auto; }
+.hero {
+  background: linear-gradient(135deg, #0D2F3D 0%, #1E5F74 62%, #2B7A8C 100%);
+  color: #FFFFFF;
+}
+.header {
+  height: 76px;
+  padding: 20px 48px 0 48px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 2px solid #E2EBEF;
+}
+.header .eyebrow {
+  font-size: 11px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #D95D39;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.header h2 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #0F3544;
+  letter-spacing: -0.3px;
+}
+.header .badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1E5F74;
+  background: #E4F0F3;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+.content {
+  flex: 1;
+  padding: 22px 48px 18px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+.footer {
+  height: 36px;
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #6B7E87;
+  border-top: 1px solid #E6EEF1;
+  background: #FFFFFF;
+}
+.footer a { color: #1E5F74; text-decoration: none; font-weight: 600; }
+.card {
+  background: #FFFFFF;
+  border: 1px solid #E0EAEF;
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: 0 2px 10px rgba(15, 53, 68, 0.04);
+}
+.card-dark {
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.kpi {
+  background: #FFFFFF;
+  border: 1px solid #E0EAEF;
+  border-left: 5px solid #1E5F74;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+.kpi.accent { border-left-color: #D95D39; }
+.kpi.amber { border-left-color: #F2A65A; }
+.kpi .val { font-size: 28px; font-weight: 800; color: #0F3544; line-height: 1.1; }
+.kpi .lbl { font-size: 11.5px; font-weight: 700; color: #5C6F78; text-transform: uppercase; letter-spacing: 0.6px; margin-top: 3px; }
+.kpi .sub { font-size: 11.5px; color: #1E5F74; margin-top: 2px; font-weight: 600; }
+.img-wrap {
+  background: #FFFFFF;
+  border: 1px solid #E0EAEF;
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  min-height: 0;
+}
+.img-wrap img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+}
+ul.clean { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+ul.clean li {
+  font-size: 13.5px;
+  line-height: 1.42;
+  padding-left: 16px;
+  position: relative;
+  color: #243842;
+}
+ul.clean li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #D95D39;
+  position: absolute;
+  left: 0;
+  top: 7px;
+}
+table.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+table.tbl th {
+  background: #0F3544;
+  color: #FFFFFF;
+  text-align: left;
+  padding: 8px 10px;
+  font-weight: 600;
+}
+table.tbl td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #E6EEF1;
+  color: #243842;
+}
+table.tbl tr.hi td {
+  background: #E8F3F6;
+  font-weight: 700;
+  color: #0F3544;
+}
+.pill-note {
+  background: #FDF3EF;
+  border-left: 4px solid #D95D39;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: #4A2518;
+  line-height: 1.4;
+}
+.pill-teal {
+  background: #EAF4F7;
+  border-left: 4px solid #1E5F74;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: #0F3544;
+  line-height: 1.4;
+}
+.pipeline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pstep {
+  flex: 1;
+  background: #FFFFFF;
+  border: 1.5px solid #CFE0E6;
+  border-top: 4px solid #1E5F74;
+  border-radius: 10px;
+  padding: 12px 10px;
+  text-align: center;
+}
+.pstep.accent { border-top-color: #D95D39; }
+.pstep.amber { border-top-color: #F2A65A; }
+.pstep .pt { font-size: 12.5px; font-weight: 700; color: #0F3544; margin-bottom: 3px; }
+.pstep .pd { font-size: 11px; color: #5C6F78; line-height: 1.3; }
+.parr { font-size: 20px; font-weight: 800; color: #D95D39; }
+.rec-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: #FFFFFF;
+  border: 1px solid #E0EAEF;
+  border-radius: 10px;
+  padding: 11px 14px;
+}
+.rec-num {
+  min-width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #1E5F74;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.rec-num.coral { background: #D95D39; }
+.rec-txt h4 { font-size: 13.5px; color: #0F3544; margin-bottom: 2px; }
+.rec-txt p { font-size: 12px; color: #445862; line-height: 1.35; }
+.shot-card {
+  background: #FFFFFF;
+  border: 1px solid #D4E1E7;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 3px 12px rgba(15, 53, 68, 0.07);
+}
+.shot-bar {
+  background: #163A47;
+  color: #E2EEF2;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.shot-body { flex: 1; padding: 6px; display: flex; align-items: center; justify-content: center; background: #FFFFFF; min-height: 0; }
+.shot-body img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: top center; border-radius: 4px; border: 1px solid #EEF3F5; }
+.gh-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,0.14);
+  border: 1.5px solid rgba(255,255,255,0.38);
+  padding: 10px 18px;
+  border-radius: 10px;
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.code-pill {
+  background: #0F2B36;
+  color: #DDF0F5;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 11.5px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  line-height: 1.55;
+}
+</style>
+</head>
+<body>
+
+<section class="slide hero" style="padding: 64px 72px; justify-content: space-between;">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <span style="font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#F2A65A;">Supervised Learning &nbsp;&bull;&nbsp; Regression Project</span>
+    <span style="font-size:12px; background:rgba(255,255,255,0.12); padding:6px 14px; border-radius:999px; border:1px solid rgba(255,255,255,0.2);">Final Presentation &nbsp;|&nbsp; December 2026</span>
+  </div>
+  <div style="max-width: 920px;">
+    <h1 style="font-size:56px; font-weight:800; line-height:1.08; letter-spacing:-1px; margin-bottom:20px;">
+      Employee Burnout<br/>Analysis &amp; Prediction
+    </h1>
+    <p style="font-size:20px; line-height:1.45; color:#D4E7ED; max-width:780px; margin-bottom:32px;">
+      Predicting employee <strong style="color:#FFFFFF;">Burn Rate (0 to 1)</strong> from 22,750 HR records to spot early warning signs, identify key drivers, and support employee well-being ethically.
+    </p>
+    <div style="display:flex; gap:14px; flex-wrap:wrap;">
+      <a class="gh-box" href="https://github.com/Pushkarmeshram17/employee-burnout-analysis">
+        <span style="width:10px; height:10px; border-radius:50%; background:#F2A65A; display:inline-block;"></span>
+        <span>GitHub: https://github.com/Pushkarmeshram17/employee-burnout-analysis</span>
+      </a>
+    </div>
+  </div>
+  <div class="grid-4" style="gap:16px;">
+    <div class="card-dark">
+      <div style="font-size:30px; font-weight:800; color:#F2A65A;">22,750</div>
+      <div style="font-size:12px; color:#CBE1E8; text-transform:uppercase; letter-spacing:0.8px;">Employee Records</div>
+    </div>
+    <div class="card-dark">
+      <div style="font-size:30px; font-weight:800; color:#FFFFFF;">0.9139</div>
+      <div style="font-size:12px; color:#CBE1E8; text-transform:uppercase; letter-spacing:0.8px;">Test R&sup2; Score</div>
+    </div>
+    <div class="card-dark">
+      <div style="font-size:30px; font-weight:800; color:#FFFFFF;">0.0585</div>
+      <div style="font-size:12px; color:#CBE1E8; text-transform:uppercase; letter-spacing:0.8px;">Test RMSE</div>
+    </div>
+    <div class="card-dark">
+      <div style="font-size:30px; font-weight:800; color:#FFFFFF;">0.0464</div>
+      <div style="font-size:12px; color:#CBE1E8; text-transform:uppercase; letter-spacing:0.8px;">Test MAE (&minus;71.0%)</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="header">
+      <div>
+        <div class="eyebrow">01 &bull; Problem Framing</div>
+        <h2>Background, Objective &amp; Ethical Guardrail</h2>
+      </div>
+      <div class="badge">Regression (0–1)</div>
+    </div>
+  <div class="content" style="justify-content: space-between;">
+    <div class="grid-2" style="gap:22px;">
+      <div class="card">
+        <h3 style="font-size:16px; color:#0F3544; margin-bottom:10px;">Why This Problem Matters</h3>
+        <ul class="clean">
+          <li>Long-term work stress causes <strong>exhaustion, lower productivity, and attrition</strong>.</li>
+          <li>HR teams often detect burnout <strong>too late</strong> — after performance drops or resignations begin.</li>
+          <li>An early, data-based warning score lets leaders <strong>adjust workloads and offer support proactively</strong>.</li>
+          <li><strong>Problem type:</strong> Supervised learning, predicting continuous <code>Burn Rate</code> from <code>0.0</code> to <code>1.0</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="font-size:16px; color:#0F3544; margin-bottom:10px;">Dataset Overview (9 Columns)</h3>
+        <table class="tbl">
+          <thead><tr><th>Column</th><th>Type / Range</th><th>Role</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Employee ID</strong></td><td>Unique string</td><td>Identifier (dropped)</td></tr>
+            <tr><td><strong>Date of Joining</strong></td><td>2008-01 to 2008-12</td><td>Checked in EDA</td></tr>
+            <tr><td><strong>Gender / Company Type</strong></td><td>Binary categories</td><td>Categorical features</td></tr>
+            <tr><td><strong>WFH Setup Available</strong></td><td>Yes / No</td><td>Categorical feature</td></tr>
+            <tr><td><strong>Designation</strong></td><td>Integer 0–5</td><td>Seniority feature</td></tr>
+            <tr><td><strong>Resource Allocation</strong></td><td>Numeric 1–10 (6.1% NA)</td><td>Workload feature</td></tr>
+            <tr><td><strong>Mental Fatigue Score</strong></td><td>Float 0–10 (9.3% NA)</td><td>Fatigue feature</td></tr>
+            <tr class="hi"><td>Burn Rate</td><td>Float 0–1 (4.9% NA)</td><td>Target Variable</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="grid-4">
+      <div class="kpi"><div class="val">22,750</div><div class="lbl">Raw Records</div><div class="sub">0 duplicate IDs</div></div>
+      <div class="kpi amber"><div class="val">21,626</div><div class="lbl">Labeled Rows Kept</div><div class="sub">1,124 missing target dropped</div></div>
+      <div class="kpi"><div class="val">17,300</div><div class="lbl">Training Set (80%)</div><div class="sub">Stratified on 10 target bins</div></div>
+      <div class="kpi accent"><div class="val">4,326</div><div class="lbl">Untouched Test Set (20%)</div><div class="sub">Zero preprocessing leakage</div></div>
+    </div>
+    <div class="pill-note">
+      <strong>Core Ethical Rule:</strong> Burnout predictions exist strictly to <strong>support employees</strong> (workload rebalancing, WFH access, confidential check-ins). They must <strong>never</strong> be used to punish, stack-rank, penalize, or terminate employees.
+    </div>
+  </div>
+  <div class="footer">
+      <span>Employee Burnout Analysis &amp; Prediction &nbsp;|&nbsp; <a href="https://github.com/Pushkarmeshram17/employee-burnout-analysis">https://github.com/Pushkarmeshram17/employee-burnout-analysis</a></span>
+      <span>Slide 2 / 12</span>
+    </div>
+</section>
+
+<section class="slide">
+  <div class="header">
+      <div>
+        <div class="eyebrow">02 &bull; Data Cleaning</div>
+        <h2>Missing Values, Unneeded Columns &amp; Date Check</h2>
+      </div>
+      <div class="badge">MCAR Verified</div>
+    </div>
+  <div class="content">
+    <div class="img-wrap" style="height: 315px;">
+      <img src="file:///C:/Users/pushk/.gemini/antigravity/scratch/employee-burnout-analysis/reports/figures/01_missing_values.png" alt="Missing values chart"/>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h4 style="font-size:14px; color:#D95D39; margin-bottom:6px;">1. Dropped Columns &amp; Target NAs</h4>
+        <ul class="clean" style="gap:6px;">
+          <li style="font-size:12.5px;"><strong>Employee ID dropped:</strong> unique ID with zero generalizable signal.</li>
+          <li style="font-size:12.5px;"><strong>1,124 target-NA rows dropped:</strong> never invent ground-truth labels in supervised learning.</li>
+          <li style="font-size:12.5px;"><strong>0 duplicates</strong> and all values sit inside valid domain ranges.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4 style="font-size:14px; color:#1E5F74; margin-bottom:6px;">2. Feature Missingness (MCAR)</h4>
+        <ul class="clean" style="gap:6px;">
+          <li style="font-size:12.5px;"><strong>3,036 labeled rows (14%)</strong> are missing RA and/or MFS.</li>
+          <li style="font-size:12.5px;">Welch t-tests show no Burn Rate difference when missing vs. present (<strong>p &gt; 0.05</strong>).</li>
+          <li style="font-size:12.5px;">Imputed <strong>inside CV pipelines</strong> — never before splitting!</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4 style="font-size:14px; color:#F2A65A; margin-bottom:6px;">3. Date of Joining (2008 Only)</h4>
+        <ul class="clean" style="gap:6px;">
+          <li style="font-size:12.5px;">Engineered <code>tenure_days</code>, <code>join_month</code>, and <code>join_day_of_week</code>.</li>
+          <li style="font-size:12.5px;">All correlations with Burn Rate are near zero (<strong>|r| &lt; 0.01, p &gt; 0.4</strong>).</li>
+          <li style="font-size:12.5px;">Excluded from final models to prevent adding pure noise.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+      <span>Employee Burnout Analysis &amp; Prediction &nbsp;|&nbsp; <a href="https://github.com/Pushkarmeshram17/employee-burnout-analysis">https://github.com/Pushkarmeshram17/employee-burnout-analysis</a></span>
+      <span>Slide 3 / 12</span>
+    </div>
+</section>
+
+<section class="slide">
+  <div class="header">
+      <div>
+        <div class="eyebrow">03 &bull; Exploratory Data Analysis</div>
+        <h2>Distributions &amp; Multicollinearity Audit</h2>
+      </div>
+      <div class="badge">21,626 Labeled Rows</div>
+    </div>
+  <div class="content">
+    <div class="grid-2" style="flex:1; min-height:0;">
+      <div class="img-wrap">
+        <img src="file:///C:/Users/pushk/.gemini/antigravity/scratch/employee-burnout-analysis/reports/figures/02_numeric_distributions.png" alt="Numeric distributions"/>
+      </div>
+      <div class="img-wrap">
+        <img src="file:///C:/Users/pushk/.gemini/antigravity/scratch/employee-burnout-analysis/reports/figures/03_correlation_heatmap.png" alt="Correlation heatmap"/>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="pill-teal"><strong>Target shape:</strong> Symmetric around mean <strong>0.452</strong> (median 0.450, std 0.198), bounded at 0.0 and 1.0.</div>
+      <div class="pill-note"><strong>Top correlations:</strong> MFS <strong>r = +0.94</strong>, Resource Allocation <strong>r = +0.86</strong>, Designation <strong>r = +0.74</strong>, WFH <strong>r = &minus;0.31</strong>.</div>
+      <div class="pill-teal"><strong>Multicollinearity alert:</strong> RA &harr; Designation <strong>r = +0.88</strong> &amp; RA &harr; MFS <strong>r = +0.80</strong> — favoring multivariate imputation &amp; careful coefficient reading.</div>
+    </div>
+  </div>
+  <div class="footer">
+      <span>Employee Burnout Analysis &amp; Prediction &nbsp;|&nbsp; <a href="https://github.com/Pushkarmeshram17/employee-burnout-analysis">https://github.com/Pushkarmeshram17/employee-burnout-analysis</a></span>
+      <span>Slide 4 / 12</span>
+    </div>
+</section>
+
+<section class="slide">
+  <div class="header">
+      <div>
+        <div class="eyebrow">03 &bull; Exploratory Data Analysis</div>
+        <h2>Fatigue Score &amp; Workload Strongly Drive Burnout</h2>
+      </div>
+      <div class="badge">Key Quantitative Signals</div>
+    </div>
+  <div class="content">
+    <div class="img-wrap" style="height: 365px;">
+      <img src="file:///C:/Users/pushk/.gemini/antigravity/scratch/employee-burnout-analysis/reports/figures/04_numeric_vs_burnrate.png" alt="Numeric vs Burn Rate"/>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h4 style="font-size:13.5px; color:#D95D39; margin-bottom:4px;">Gentle Upward Curvature</h4>
+        <p style="font-size:12.5px; color:#334852; line-height:1.4;">Burn Rate tracks <code>Mental Fatigue Score</code> closely and bends slightly upward above score <strong>8.0</strong>, hitting the 1.0 cap. Nonlinear models can capture this bend.</p>
+      </div>
+      <div class="card">
+        <h4 style="font-size:13.5px; color:#1E5F74; margin-bottom:4px;">Allocation 1 &rarr; 10: 6.4&times; Higher Mean</h4>
+        <p style="font-size:12.5px; color:#334852; line-height:1.4;">Average Burn Rate climbs from <strong>~0.14</strong> at allocation 1 to <strong>~0.90</strong> at allocation 10 — making workload the clearest operational lever HR can adjust.</p>
+      </div>
+      <div class="card">
+        <h4 style="font-size:13.5px; color:#F2A65A; margin-bottom:4px;">Individual Spread Matters</h4>
+        <p style="font-size:12.5px; color:#334852; line-height:1.4;">Within a single allocation level (e.g., level 5), Burn Rate ranges from <strong>~0.24 to 0.81</strong> — fatigue and WFH access explain much of the difference.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+      <span>Employee Burnout Analysis &amp; Prediction &nbsp;|&nbsp; <a href="https://github.com/Pushkarmeshram17/employee-burnout-analysis">https://github.com/Pushkarmeshram17/employee-burnout-analysis</a></span>
+      <span>Slide 5 / 12</span>
+    </div>
+</section>
+
+<section class="slide">
+  <div class="header">
+      <div>
+        <div class="eyebrow">03 &bull; Exploratory Data Analysis</div>
+        <h2>WFH Helps Most in Mid-Level Roles; Gender Gap Shrinks</h2>
+      </div>
+      <div class="badge">Confounding Check</div>
+    </div>
+  <div class="content">
+    <div class="img-wrap" style="height: 365px;">
+      <img src="file:///C:/Users/pushk/.gemini/antigravity/scratch/employee-burnout-analysis/reports/figures/06_designation_confounding.png" alt="Designation and confounding"/>
+    </div>
+    <div class="grid-4">
+      <div class="kpi"><div class="val">0.15 &rarr; 0.86</div><div class="lbl">Designation 0 &rarr; 5</div><div class="sub">Nearly 6&times; higher raw mean</div></div>
+      <div class="kpi accent"><div class="val">&minus;0.122</div><div class="lbl">Overall WFH Gap</div><div class="sub">No: 0.518 vs. Yes: 0.396</div></div>
+      <div class="kpi amber"><div class="val">&minus;0.08 to &minus;0.09</div><div class="lbl">Peak WFH Buffer</div><div class="sub">Concentrated at Levels 2 &amp; 3</div></div>
+      <div class="kpi"><div class="val">0.451 vs 0.453</div><div class="lbl">Product vs Service</div><div class="sub">Company Type shows zero gap</div></div>
+    </div>
+    <div class="pill-teal">
+      <strong>Takeaway:</strong> Controlling for <code>Designation</code> reveals two crucial nuances: (1) WFH provides its biggest burnout reduction specifically in <strong>mid-level roles (levels 2–3)</strong>, while level 0 and level 5 sit near floor/ceiling workloads; and (2) the raw 0.061 Gender gap narrows considerably within peers of equal seniority.
+    </div>
+  </div>
+  <div class="footer">
+      <span>Employee Burnout Analysis &amp; Prediction &nbsp;|&nbsp; <a href="https://github.com/Pushkarmeshram17/employee-burnout-analysis">https://github.com/Pushkarmeshram17/employee-burnout-analysis</a></span>
+      <span>Slide 6 / 12</span>
+    </div>
+</section>
+
+<section class="slide">
+  <div class="header">
+      <div>
+        <div class="eyebrow">04 &bull; Modeling Methodology</div>
+        <h2>Leakage-Free Pipeline &amp; Imputation Experiment</h2>
+      </div>
+      <div class="badge">Zero Data Leakage</div>
+    </div>
+  <div class="content" style="justify-content: space-between;">
+    <div class="pipeline-row">
+      <div class="pstep"><div class="pt">1. Clean Target</div><div class="pd">22,750 &rarr; 21,626<br/>Drop missing Burn Rate</div></div>
+      <div class="parr">&rsaquo;</div>
+      <div class="pstep accent"><div class="pt">2. Stratified Split</div><div class="pd">80% Train (17,300)<br/>20% Test (4,326)</div></div>
+      <div class="parr">&rsaquo;</div>
+      <div class="pstep amber"><div class="pt">3. Numeric Pipe</div><div class="pd">IterativeImputer<br/>+ StandardScaler</div></div>
+      <div class="parr">&rsaquo;</div>
+      <div class="pstep"><div class="pt">4. Categorical Pipe</div><div class="pd">OneHotEncoder<br/>(drop="first")</div></div>
+      <div class="parr">&rsaquo;</div>
+      <div class="pstep accent"><div class="pt">5. 5-Fold CV &amp; Tune</div><div class="pd">Fit strictly on<br/>training folds only</div></div>
+    </div>
+    <div class="grid-2" style="flex:1; min-height:0; align-items:stretch;">
+      <div class="card" style="display:flex; flex-direction:column; justify-content:center;">
+        <h3 style="font-size:15px; color:#0F3544; margin-bottom:10px;">5-Fold CV Imputation Comparison (Training Set)</h3>
+        <table class="tbl">
+          <thead><tr><th>Model</th><th>Imputation Strategy</th><th>CV MAE</th><th>CV RMSE</th><th>CV R&sup2;</th></tr></thead>
+          <tbody>
+            <tr><td>Ridge</td><td>Median Imputer</td><td>0.05365</td><td>0.07111</td><td>0.87090</td></tr>
+            <tr><td>Ridge</td><td>KNN Imputer (k=15)</td><td>0.04962</td><td>0.06262</td><td>0.89984</td></tr>
+            <tr class="hi"><td>Ridge</td><td>Iterative Imputer</td><td>0.04930</td><td>0.06179</td><td>0.90250</td></tr>
+            <tr><td>HistGBR</td><td>Median Imputer</td><td>0.04752</td><td>0.06063</td><td>0.90613</td></tr>
+            <tr><td>HistGBR</td><td>Native NaN (passthrough)</td><td>0.04693</td><td>0.05956</td><td>0.90940</td></tr>
+            <tr class="hi"><td>HistGBR</td><td>Iterative Imputer</td><td>0.04684</td><td>0.05940</td><td>0.90988</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; justify-content:center; gap:12px;">
+        <h3 style="font-size:15px; color:#0F3544;">Why This Methodological Choice Matters</h3>
+        <ul class="clean">
+          <li>Because <code>MFS</code>, <code>RA</code>, and <code>Designation</code> correlate at <strong>r = 0.69–0.88</strong>, plugging in the global median destroys conditional information.</li>
+          <li><strong>IterativeImputer cut Ridge RMSE by 13.1%</strong> (<code>0.0711 &rarr; 0.0618</code>) purely through smarter, leakage-free imputation!</li>
+          <li>Fitting inside scikit-learn <code>Pipeline</code> ensures the <strong>test set stays 100% invisible</strong> until final evaluation.</li>
+          <li>All 6 models share the <strong>exact same 5-fold CV splits</strong> and preprocessing pipeline for an apples-to-apples comparison.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+      <span>Employee Burnout Analysis &amp; Prediction &nbsp;|&nbsp; <a href="https://github.com/Pushkarmeshram17/employee-burnout-analysis">https://github.com/Pushkarmeshram17/employee-burnout-analysis</a></span>
+      <span>Slide 7 / 12</span>
+    </div>
+</section>
+
+<section class="slide">
+  <div class="header">
+      <div>
+        <div class="eyebrow">05 &bull; Model Comparison</div>
+        <h2>Six Regression Models vs. Baseline (5-Fold CV)</h2>
+      </div>
+      <div class="badge">Winner: HistGradientBoosting</div>
+    </div>
+  <div class="content">
+    <div class="img-wrap" style="height: 315px;">
+      <img src="file:///C:/Users/pushk/.gemini/antigravity/scratch/employee-burnout-analysis/reports/figures/08_model_comparison_cv.png" alt="Model comparison CV"/>
+    </div>
+    <div class="card" style="padding:12px 18px;">
+      <table class="tbl">
+        <thead><tr><th>Model</th><th>CV MAE</th><th>MAE Std</th><th>CV RMSE</th><th>RMSE Std</th><th>CV R&sup2;</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr class="hi"><td>HistGradientBoosting</td><td>0.04676</td><td>&plusmn;0.00028</td><td>0.05929</td><td>&plusmn;0.00046</td><td>0.91022</td><td>Best overall CV score</td></tr>
+          <tr><td>MLP Regressor (64, 32)</td><td>0.04747</td><td>&plusmn;0.00023</td><td>0.05992</td><td>&plusmn;0.00058</td><td>0.90832</td><td>Strong smooth nonlinear fit</td></tr>
+          <tr><td>Random Forest</td><td>0.04739</td><td>&plusmn;0.00030</td><td>0.06041</td><td>&plusmn;0.00049</td><td>0.90680</td><td>Good bagging ensemble</td></tr>
+          <tr><td>Ridge (&alpha;=1.0)</td><td>0.04930</td><td>&plusmn;0.00043</td><td>0.06179</td><td>&plusmn;0.00066</td><td>0.90250</td><td>Strong linear benchmark</td></tr>
+          <tr><td>Linear Regression</td><td>0.04930</td><td>&plusmn;0.00043</td><td>0.06179</td><td>&plusmn;0.00066</td><td>0.90250</td><td>Matches Ridge closely</td></tr>
+          <tr><td>Lasso (&alpha;=0.001)</td><td>0.04933</td><td>&plusmn;0.00039</td><td>0.06189</td><td>&plusmn;0.00062</td><td>0.90221</td><td>Slight shrinkage cost</td></tr>
+          <tr><td>Baseline (Mean)</td><td>0.15942</td><td>&plusmn;0.00209</td><td>0.19794</td><td>&plusmn;0.00326</td><td>&minus;0.00010</td><td>Naive floor</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer">
+      <span>Employee Burnout Analysis &amp; Prediction &nbsp;|&nbsp; <a href="https://github.com/Pushkarmeshram17/employee-burnout-analysis">https://github.com/Pushkarmeshram17/employee-burnout-analysis</a></span>
+      <span>Slide 8 / 12</span>
+    </div>
+</section>
+
+<section class="slide">
+  <div class="header">
+      <div>
+        <div class="eyebrow">06 &amp; 07 &bull; Tuning &amp; Test Evaluation</div>
+        <h2>Tuned HistGradientBoosting on Untouched Test Set</h2>
+      </div>
+      <div class="badge">4,326 Test Rows</div>
+    </div>
+  <div class="content">
+    <div class="grid-4">
+      <div class="kpi accent"><div class="val">0.9139</div><div class="lbl">Test R&sup2; Score</div><div class="sub">Complete rows: 0.9297</div></div>
+      <div class="kpi"><div class="val">0.0464</div><div class="lbl">Test MAE</div><div class="sub">&minus;71.0% vs. Baseline (0.1600)</div></div>
+      <div class="kpi amber"><div class="val">0.0585</div><div class="lbl">Test RMSE</div><div class="sub">&minus;70.7% vs. Baseline (0.1993)</div></div>
+      <div class="kpi"><div class="val">&lt; 0.0015</div><div class="lbl">Max Subgroup Bias</div><div class="sub">Balanced Gender, Co., WFH</div></div>
+    </div>
+    <div class="img-wrap" style="height: 295px;">
+      <img src="file:///C:/Users/pushk/.gemini/antigravity/scratch/employee-burnout-analysis/reports/figures/09_test_diagnostics.png" alt="Test diagnostics"/>
+    </div>
+    <div class="grid-2">
+      <div class="pill-teal">
+        <strong>Best Tuned Parameters (5-Fold RandomizedSearchCV):</strong><br/>
+        <code>learning_rate=0.03</code> &bull; <code>max_iter=450</code> &bull; <code>max_depth=8</code> &bull; <code>max_leaf_nodes=31</code> &bull; <code>min_samples_leaf=40</code> (clipped to <code>[0, 1]</code>).
+      </div>
+      <div class="pill-note">
+        <strong>Completeness Audit (Test Set R&sup2;):</strong> Both Present <strong>0.930</strong> (n=3,714) &bull; Missing RA only <strong>0.922</strong> (n=228) &bull; Missing MFS only <strong>0.804</strong> (n=349) &bull; Missing Both <strong>0.530</strong> (n=35).
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+      <span>Employee Burnout Analysis &amp; Prediction &nbsp;|&nbsp; <a href="https://github.com/Pushkarmeshram17/employee-burnout-analysis">https://github.com/Pushkarmeshram17/employee-burnout-analysis</a></span>
+      <span>Slide 9 / 12</span>
+    </div>
+</section>
+
+<section class="slide">
+  <div class="header">
+      <div>
+        <div class="eyebrow">08 &bull; Model Interpretation</div>
+        <h2>Which Features Matter Most — And Why Senior Roles Burn Out</h2>
+      </div>
+      <div class="badge">Explainability &amp; Check</div>
+    </div>
+  <div class="content">
+    <div class="img-wrap" style="height: 315px;">
+      <img src="file:///C:/Users/pushk/.gemini/antigravity/scratch/employee-burnout-analysis/reports/figures/10_feature_importance.png" alt="Feature importance"/>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h4 style="font-size:13.5px; color:#D95D39; margin-bottom:5px;">1. Fatigue &amp; Workload Dominate</h4>
+        <p style="font-size:12.5px; color:#334852; line-height:1.4;">Shuffling <code>Mental Fatigue Score</code> jumps RMSE by <strong>+0.1714</strong>; <code>Resource Allocation</code> adds <strong>+0.0528</strong>. <code>Company Type</code> and <code>Gender</code> add virtually zero predictive lift.</p>
+      </div>
+      <div class="card">
+        <h4 style="font-size:13.5px; color:#1E5F74; margin-bottom:5px;">2. Key Nuance on Seniority</h4>
+        <p style="font-size:12.5px; color:#334852; line-height:1.4;">Raw <code>Designation</code> correlates <strong>+0.74</strong> with burnout, yet its standardized Ridge coefficient is <strong>&minus;0.0045</strong> once workload &amp; fatigue are controlled — <strong>overwork drives burnout, not job title!</strong></p>
+      </div>
+      <div class="card" style="background:#EAF4F7; border-color:#B5D2DC;">
+        <h4 style="font-size:13.5px; color:#0F3544; margin-bottom:5px;">3. Operational Check (No MFS)</h4>
+        <p style="font-size:12.5px; color:#1E3A46; line-height:1.4;">Even <strong>without</strong> survey fatigue scores, HR predicts burnout with <strong>CV R&sup2; = 0.7388</strong> (MAE <strong>0.0811</strong>, RMSE <strong>0.1011</strong>) — useful for passive early warning!</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+      <span>Employee Burnout Analysis &amp; Prediction &nbsp;|&nbsp; <a href="https://github.com/Pushkarmeshram17/employee-burnout-analysis">https://github.com/Pushkarmeshram17/employee-burnout-analysis</a></span>
+      <span>Slide 10 / 12</span>
+    </div>
+</section>
+
+<section class="slide">
+  <div class="header">
+      <div>
+        <div class="eyebrow">Project Proof &bull; Screenshots</div>
+        <h2>Executed Jupyter Notebook Running Top-to-Bottom</h2>
+      </div>
+      <div class="badge">48 Cells Executed</div>
+    </div>
+  <div class="content">
+    <div style="display:grid; grid-template-columns: 1fr 1.15fr; gap:14px; flex:1; min-height:0;">
+      <div style="display:flex; flex-direction:column; gap:12px; min-height:0;">
+        <div class="shot-card" style="flex:1; min-height:0;">
+          <div class="shot-bar"><span class="dot" style="background:#FF5F56"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#27C93F"></span><span style="margin-left:4px;">Overview &amp; Imports (Top of Notebook)</span></div>
+          <div class="shot-body"><img src="file:///C:/Users/pushk/.gemini/antigravity/scratch/employee-burnout-analysis/presentation/screenshots/notebook_overview.png" alt="Notebook overview screenshot"/></div>
+        </div>
+        <div class="shot-card" style="flex:1; min-height:0;">
+          <div class="shot-bar"><span class="dot" style="background:#FF5F56"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#27C93F"></span><span style="margin-left:4px;">Section 5: 5-Fold CV Model Comparison</span></div>
+          <div class="shot-body"><img src="file:///C:/Users/pushk/.gemini/antigravity/scratch/employee-burnout-analysis/presentation/screenshots/notebook_models.png" alt="Notebook models screenshot"/></div>
+        </div>
+      </div>
+      <div class="shot-card" style="min-height:0;">
+        <div class="shot-bar"><span class="dot" style="background:#FF5F56"></span><span class="dot" style="background:#FFBD2E"></span><span class="dot" style="background:#27C93F"></span><span style="margin-left:4px;">Section 7: Untouched Test Set Evaluation &amp; Metrics Table</span></div>
+        <div class="shot-body"><img src="file:///C:/Users/pushk/.gemini/antigravity/scratch/employee-burnout-analysis/presentation/screenshots/notebook_test_eval.png" alt="Notebook test eval screenshot"/></div>
+      </div>
+    </div>
+    <div class="pill-teal" style="display:flex; justify-content:space-between; align-items:center;">
+      <span><strong>Reproducibility Verified:</strong> Executed end-to-end via <code>jupyter nbconvert --execute</code> (Exit Code 0, all 10 charts &amp; metrics saved to <code>reports/</code>).</span>
+      <span style="font-family:Consolas,monospace; font-size:11.5px; color:#0F3544; font-weight:700;">employee_burnout_analysis.ipynb</span>
+    </div>
+  </div>
+  <div class="footer">
+      <span>Employee Burnout Analysis &amp; Prediction &nbsp;|&nbsp; <a href="https://github.com/Pushkarmeshram17/employee-burnout-analysis">https://github.com/Pushkarmeshram17/employee-burnout-analysis</a></span>
+      <span>Slide 11 / 12</span>
+    </div>
+</section>
+
+<section class="slide">
+  <div class="header">
+      <div>
+        <div class="eyebrow">08 &bull; Actions &amp; Links</div>
+        <h2>Practical Recommendations, Ethics &amp; Project Repository</h2>
+      </div>
+      <div class="badge">5 Actionable Steps</div>
+    </div>
+  <div class="content">
+    <div class="grid-2" style="flex:1; gap:18px; min-height:0;">
+      <div style="display:flex; flex-direction:column; gap:10px; justify-content:center;">
+        <div class="rec-item">
+          <div class="rec-num coral">1</div>
+          <div class="rec-txt"><h4>Cap &amp; Rebalance High Resource Allocation</h4><p>Monitor teams averaging allocation <strong>&ge; 7</strong> and redistribute workload or add staffing early — the main lever driving senior burnout (levels 4–5 mean 0.69–0.86).</p></div>
+        </div>
+        <div class="rec-item">
+          <div class="rec-num">2</div>
+          <div class="rec-txt"><h4>Expand WFH Setup Support (Focus: Mid-Level)</h4><p>Prioritize hybrid/remote setups for the <strong>46%</strong> without WFH — especially Designations <strong>2–3</strong>, where WFH delivers an <strong>~0.08–0.09 lower Burn Rate</strong>.</p></div>
+        </div>
+        <div class="rec-item">
+          <div class="rec-num">3</div>
+          <div class="rec-txt"><h4>Run Short, Confidential Fatigue Check-Ins</h4><p>Voluntary pulse surveys sharply boost early-warning accuracy (R&sup2; jumps from <strong>0.74 &rarr; 0.93</strong> when fatigue scores are observed vs. absent).</p></div>
+        </div>
+        <div class="rec-item">
+          <div class="rec-num">4</div>
+          <div class="rec-txt"><h4>Review Workload Equity at Team Level</h4><p>Aggregate predictions by team/role to fix systemic overload rather than spotlighting individuals; raw gender gaps largely reflect role/workload mix.</p></div>
+        </div>
+        <div class="rec-item">
+          <div class="rec-num coral">5</div>
+          <div class="rec-txt"><h4>Enforce Strict Support-Only Governance</h4><p>Restrict access to People/Well-being teams. Never use scores for ranking, reviews, pay, or termination. Audit subgroup errors regularly.</p></div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+        <div class="card" style="background:linear-gradient(135deg,#0D2F3D,#1E5F74); color:#FFFFFF; border:none; padding:22px;">
+          <div style="font-size:11px; text-transform:uppercase; letter-spacing:1.6px; color:#F2A65A; font-weight:700; margin-bottom:6px;">GitHub Repository</div>
+          <div style="font-size:14.2px; font-weight:700; white-space:nowrap; margin-bottom:12px;">
+            <a href="https://github.com/Pushkarmeshram17/employee-burnout-analysis" style="color:#FFFFFF; text-decoration:underline;">https://github.com/Pushkarmeshram17/employee-burnout-analysis</a>
+          </div>
+          <p style="font-size:12px; color:#CFE4EC; line-height:1.45;">
+            Contains the executable Jupyter notebook, raw Excel dataset, saved charts, metrics tables, README, requirements, and final presentation.
+          </p>
+        </div>
+        <div class="card">
+          <h4 style="font-size:13.5px; color:#0F3544; margin-bottom:8px;">Quick Commands to Run Locally</h4>
+          <div class="code-pill">
+            pip install -r requirements.txt<br/>
+            jupyter notebook notebooks/employee_burnout_analysis.ipynb
+          </div>
+        </div>
+        <div class="card">
+          <h4 style="font-size:13px; color:#0F3544; margin-bottom:6px;">Key Limitations</h4>
+          <p style="font-size:11.8px; color:#50646E; line-height:1.4;">Single-year (2008) cross-sectional dataset; lacks overtime, manager support, leave, and compensation features. Observational patterns show association, not causation — pilot changes and track impact over time.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+      <span>Employee Burnout Analysis &amp; Prediction &nbsp;|&nbsp; <a href="https://github.com/Pushkarmeshram17/employee-burnout-analysis">https://github.com/Pushkarmeshram17/employee-burnout-analysis</a></span>
+      <span>Slide 12 / 12</span>
+    </div>
+</section>
+
+</body>
+</html>
